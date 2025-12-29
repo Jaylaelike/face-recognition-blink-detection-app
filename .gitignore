@@ -3,7 +3,28 @@ registered_faces/
 uploaded_images/
 video_results/
 uploaded_videos/
+__pycache__/
+.pytest_cache/
 
 # File extensions to ignore
 *.pkl
 *.pt
+*.pyc
+
+# Docker
+pb_data/
+pocketbase_data/
+
+# Environment
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

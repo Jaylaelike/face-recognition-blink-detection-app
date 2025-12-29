@@ -3,6 +3,7 @@ PocketBase Client Wrapper for Face Recognition System
 Handles all database operations with PocketBase server
 """
 
+import os
 from pocketbase import PocketBase
 from pocketbase.client import FileUpload
 import json
@@ -11,13 +12,18 @@ from typing import List, Dict, Optional
 import io
 from PIL import Image
 
+# Get PocketBase URL from environment variable or use default
+POCKETBASE_URL = os.environ.get("POCKETBASE_URL", "http://127.0.0.1:8080")
+
 
 class FaceRecognitionDB:
-    def __init__(self, url: str = "http://127.0.0.1:8080"):
+    def __init__(self, url: str = None):
         """Initialize PocketBase client"""
-        self.client = PocketBase(url)
+        self.url = url or POCKETBASE_URL
+        self.client = PocketBase(self.url)
         self.users_collection = "face_users"  # Custom collection for face recognition users
         self.images_collection = "face_images"  # Custom collection for face images
+        print(f"📦 PocketBase client initialized: {self.url}")
         
     def create_user(self, username: str) -> Dict:
         """Create a new user if not exists"""
@@ -114,7 +120,7 @@ class FaceRecognitionDB:
                     image_filename = first_image.get('image')
                     record_id = first_image.get('id')
                     if image_filename:
-                        image_url = f"http://127.0.0.1:8080/api/files/{self.images_collection}/{record_id}/{image_filename}"
+                        image_url = f"{self.url}/api/files/{self.images_collection}/{record_id}/{image_filename}"
                 
                 result.append({
                     "username": username,
@@ -171,7 +177,7 @@ class FaceRecognitionDB:
                 record_id = img_dict.get('id')
                 
                 if image_filename:
-                    image_url = f"http://127.0.0.1:8080/api/files/{self.images_collection}/{record_id}/{image_filename}"
+                    image_url = f"{self.url}/api/files/{self.images_collection}/{record_id}/{image_filename}"
                     result.append({
                         "id": record_id,
                         "image_url": image_url,
