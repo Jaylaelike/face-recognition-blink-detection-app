@@ -24,7 +24,8 @@ from fastapi import (
     WebSocketDisconnect,
 )
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse, HTMLResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from ultralytics import YOLO
 
@@ -42,9 +43,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Mount static files for audio
+if os.path.exists("audio"):
+    app.mount("/audio", StaticFiles(directory="audio"), name="audio")
+
 # Paths
 MODEL_PATH = "yolov8m.pt"
-ENCODINGS_PATH = "face_encodings.pkl"
+ENCODINGS_PATH = os.environ.get("ENCODINGS_PATH", "face_encodings.pkl")
 FACES_DIR = "registered_faces"
 VIDEOS_DIR = "uploaded_videos"
 RESULTS_DIR = "video_results"
@@ -252,8 +257,18 @@ def recognize_faces_in_frame(rgb_frame, known_encodings, known_names, scale=1.0)
 active_connections: List[WebSocket] = []
 
 
-@app.get("/")
+@app.get("/", response_class=HTMLResponse)
 async def root():
+    """Serve the main dashboard"""
+    html_path = Path("index.html")
+    if html_path.exists():
+        return HTMLResponse(content=html_path.read_text(encoding="utf-8"))
+    return HTMLResponse(content="<h1>Face Recognition System</h1><p>index.html not found</p>")
+
+
+@app.get("/api")
+async def api_info():
+    """API information endpoint"""
     return {
         "message": "Optimized Face Recognition API",
         "status": "active",
@@ -263,6 +278,7 @@ async def root():
             "HOG face detection",
             "Encoding caching",
             "Image upload support",
+            "Blink detection anti-spoofing",
         ],
     }
 

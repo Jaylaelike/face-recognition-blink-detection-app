@@ -12,18 +12,24 @@ from typing import List, Dict, Optional
 import io
 from PIL import Image
 
-# Get PocketBase URL from environment variable or use default
+# Internal URL for server-to-server communication (Docker network)
 POCKETBASE_URL = os.environ.get("POCKETBASE_URL", "http://127.0.0.1:8080")
+
+# Public URL for browser access (external)
+POCKETBASE_PUBLIC_URL = os.environ.get("POCKETBASE_PUBLIC_URL", "http://localhost:8080")
 
 
 class FaceRecognitionDB:
-    def __init__(self, url: str = None):
+    def __init__(self, url: str = None, public_url: str = None):
         """Initialize PocketBase client"""
         self.url = url or POCKETBASE_URL
+        self.public_url = public_url or POCKETBASE_PUBLIC_URL
         self.client = PocketBase(self.url)
         self.users_collection = "face_users"  # Custom collection for face recognition users
         self.images_collection = "face_images"  # Custom collection for face images
-        print(f"📦 PocketBase client initialized: {self.url}")
+        print(f"📦 PocketBase client initialized:")
+        print(f"   Internal URL: {self.url}")
+        print(f"   Public URL: {self.public_url}")
         
     def create_user(self, username: str) -> Dict:
         """Create a new user if not exists"""
@@ -113,14 +119,14 @@ class FaceRecognitionDB:
                     1, 1, {"filter": f'user_id="{user_id}"'}
                 )
                 
-                # Get first image URL if exists
+                # Get first image URL if exists (use public URL for browser access)
                 image_url = None
                 if images.total_items > 0:
                     first_image = images.items[0].__dict__
                     image_filename = first_image.get('image')
                     record_id = first_image.get('id')
                     if image_filename:
-                        image_url = f"{self.url}/api/files/{self.images_collection}/{record_id}/{image_filename}"
+                        image_url = f"{self.public_url}/api/files/{self.images_collection}/{record_id}/{image_filename}"
                 
                 result.append({
                     "username": username,
@@ -177,7 +183,8 @@ class FaceRecognitionDB:
                 record_id = img_dict.get('id')
                 
                 if image_filename:
-                    image_url = f"{self.url}/api/files/{self.images_collection}/{record_id}/{image_filename}"
+                    # Use public URL for browser access
+                    image_url = f"{self.public_url}/api/files/{self.images_collection}/{record_id}/{image_filename}"
                     result.append({
                         "id": record_id,
                         "image_url": image_url,

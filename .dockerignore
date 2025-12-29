@@ -1,0 +1,60 @@
+# Data directories - don't copy to production image
+registered_faces/
+uploaded_images/
+uploaded_videos/
+video_results/
+
+# Face encodings (will be generated fresh)
+face_encodings.pkl
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Git
+.git/
+.gitignore
+
+# Docker
+.dockerignore
+docker-compose*.yml
+
+# Documentation (not needed in production)
+*.md
+!README.md
+
+# Test files
+test_*.py
+*_test.py
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# PocketBase local data
+pb_data/
+pb_migrations/

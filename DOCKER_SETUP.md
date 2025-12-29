@@ -107,7 +107,7 @@ docker-compose exec pocketbase sh
 #### PocketBase
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `POCKETBASE_ADMIN_EMAIL` | `admin@facerecognition.local` | Admin email |
+| `POCKETBASE_ADMIN_EMAIL` | `admin@example.com` | Admin email |
 | `POCKETBASE_ADMIN_PASSWORD` | `admin123456` | Admin password |
 
 ### Volumes

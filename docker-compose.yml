@@ -1,6 +1,19 @@
-version: '3.8'
-
 services:
+  # Frontend - Static file server for index.html
+  frontend:
+    image: python:3.9-slim
+    container_name: frontend-server
+    working_dir: /app
+    command: python -m http.server 3000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./index.html:/app/index.html:ro
+      - ./audio:/app/audio:ro
+    restart: unless-stopped
+    networks:
+      - face-recognition-network
+
   # Face Recognition API
   face-recognition:
     build:
@@ -10,16 +23,16 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - POCKETBASE_URL=http://pocketbase:8080
+      - POCKETBASE_URL=http://pocketbase:8090
+      - POCKETBASE_PUBLIC_URL=http://localhost:8080
       - PYTHONUNBUFFERED=1
     volumes:
-      # Persist face data
-      - ./registered_faces:/app/registered_faces
-      - ./uploaded_images:/app/uploaded_images
-      - ./uploaded_videos:/app/uploaded_videos
-      - ./video_results:/app/video_results
-      - ./audio:/app/audio
-      - ./face_encodings.pkl:/app/face_encodings.pkl
+      # Use named volumes for production data persistence (empty on first run)
+      - face_data:/app/registered_faces
+      - uploaded_images:/app/uploaded_images
+      - uploaded_videos:/app/uploaded_videos
+      - video_results:/app/video_results
+      - encodings_data:/app/data
     depends_on:
       pocketbase:
         condition: service_healthy
@@ -32,17 +45,15 @@ services:
     image: ghcr.io/muchobien/pocketbase:latest
     container_name: pocketbase-server
     ports:
-      - "8080:8080"
+      - "8080:8090"
     volumes:
       # Persist PocketBase data
       - pocketbase_data:/pb_data
-      # Mount migrations/schema for auto-setup
-      - ./pb_migrations:/pb_migrations
     environment:
-      - POCKETBASE_ADMIN_EMAIL=admin@facerecognition.local
-      - POCKETBASE_ADMIN_PASSWORD=admin123456
+      - PB_ADMIN_EMAIL=admin@example.com
+      - PB_ADMIN_PASSWORD=admin123456
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/api/health"]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8090/api/health"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -52,19 +63,19 @@ services:
       - face-recognition-network
 
   # Nginx reverse proxy (optional - for production)
-  # nginx:
-  #   image: nginx:alpine
-  #   container_name: nginx-proxy
-  #   ports:
-  #     - "80:80"
-  #   volumes:
-  #     - ./nginx.conf:/etc/nginx/nginx.conf:ro
-  #   depends_on:
-  #     - face-recognition
-  #     - pocketbase
-  #   restart: unless-stopped
-  #   networks:
-  #     - face-recognition-network
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-proxy
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - face-recognition
+      - pocketbase
+    restart: unless-stopped
+    networks:
+      - face-recognition-network
 
 networks:
   face-recognition-network:
@@ -72,4 +83,14 @@ networks:
 
 volumes:
   pocketbase_data:
+    driver: local
+  face_data:
+    driver: local
+  uploaded_images:
+    driver: local
+  uploaded_videos:
+    driver: local
+  video_results:
+    driver: local
+  encodings_data:
     driver: local
