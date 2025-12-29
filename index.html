@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎭 Optimized Face Recognition System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        h1 {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .performance-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.4em;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            overflow-x: auto;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            background: #f8f9fa;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: #495057;
+            min-width: 150px;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+            color: #667eea;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 2px solid #e9ecef;
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+            min-height: 300px;
+        }
+
+        video,
+        canvas {
+            width: 100%;
+            display: block;
+            border-radius: 10px;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .image-preview {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            background: #000;
+            border-radius: 10px;
+            display: none;
+            margin: 15px 0;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9fa;
+            margin: 15px 0;
+        }
+
+        .upload-area:hover {
+            background: #e7f1ff;
+            border-color: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .upload-area.drag-over {
+            background: #d4edda;
+            border-color: #28a745;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .btn-warning:hover:not(:disabled) {
+            background: #e0a800;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        input[type="text"],
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+            margin: 10px 0;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        input[type="file"] {
+            cursor: pointer;
+        }
+
+        .result {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-weight: 500;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .result.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            animation: progress 2s ease-in-out infinite;
+        }
+
+        @keyframes progress {
+            0% {
+                transform: translateX(-100%);
+            }
+
+            50% {
+                transform: translateX(0%);
+            }
+
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .detection-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .detection-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            animation: fadeInUp 0.3s;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .detection-item strong {
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .face-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #28a745;
+        }
+
+        .face-box.unknown {
+            border-left-color: #dc3545;
+        }
+
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .performance-stats {
+            background: #e7f1ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 0.9em;
+        }
+
+        .performance-stats strong {
+            color: #667eea;
+        }
+
+        .fps-counter {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #0f0;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 14px;
+            z-index: 10;
+        }
+
+        /* User List Styling with Circular Avatars */
+        .user-item {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(145deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .user-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 15px;
+            padding: 2px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .user-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .user-avatar,
+        .user-avatar-placeholder {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-right: 20px;
+            flex-shrink: 0;
+            object-fit: cover;
+            border: 3px solid #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .user-item:hover .user-avatar,
+        .user-item:hover .user-avatar-placeholder {
+            transform: scale(1.1);
+            border-color: #764ba2;
+            box-shadow: 0 6px 16px rgba(118, 75, 162, 0.4);
+        }
+
+        .user-avatar-placeholder {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .user-info-text {
+            flex: 1;
+            margin-right: 15px;
+        }
+
+        .user-info-text strong {
+            color: #2c3e50;
+            font-size: 1.1em;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .user-info-text small {
+            color: #6c757d;
+            font-size: 0.9em;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .user-info-text small::before {
+            content: '📷';
+        }
+
+        /* Liveness Detection Indicators */
+        .liveness-indicator {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+            animation: fadeIn 0.3s;
+        }
+
+        .liveness-live {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+        }
+
+        .liveness-checking {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            color: #000;
+            box-shadow: 0 2px 8px rgba(255, 193, 7, 0.3);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .liveness-spoofing {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+            animation: pulseWarning 0.8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.7;
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes pulseWarning {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.9;
+                transform: scale(1.08);
+            }
+        }
+
+        .spoofing-warning {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        .spoofing-warning::before {
+            content: '🚨 ';
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>
+            🎭 Face Recognition System
+            <span class="performance-badge">⚡ Optimized</span>
+        </h1>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('realtime')">📹 Real-time</button>
+            <button class="tab" onclick="switchTab('image')">🖼️ Image</button>
+            <button class="tab" onclick="switchTab('register')">➕ Register</button>
+            <button class="tab" onclick="switchTab('video')">🎬 Video</button>
+            <button class="tab" onclick="switchTab('admin')">⚙️ Admin</button>
+        </div>
+
+        <!-- Real-time Scanning -->
+        <div id="realtime" class="tab-content active">
+            <div class="grid">
+                <div class="card">
+                    <h2>📹 Live Camera Feed</h2>
+                    <div class="video-container">
+                        <video id="realtimeVideo" autoplay playsinline></video>
+                        <canvas id="realtimeCanvas"></canvas>
+                        <div class="fps-counter" id="fpsCounter">FPS: 0</div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn-primary" onclick="startRealtimeScan()">▶️ Start</button>
+                        <button class="btn-danger" onclick="stopRealtimeScan()">⏹️ Stop</button>
+                    </div>
+                    <div class="pe</strong>rformance-stats">
+                        <strong>⚡ Optimizations:</strong> 50% frame downscaling • HOG detection • Adaptive rate<br>
+                        <strong>📊 Processing:</strong> Every 2nd frame for maximum performance
+                    </div>
+                    <div id="realtimeResult"></div>
+                </div>
+
+                <div class="card">
+                    <h2>📊 Live Statistics</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="liveDetections">0</div>
+                            <div class="stat-label">Total Detections</div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                            <div class="stat-number" id="knownFacesCount">0</div>
+                            <div class="stat-label">Known Faces</div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+                            <div class="stat-number" id="unknownFacesCount">0</div>
+                            <div class="stat-label">⚠️ Unknown</div>
+                        </div>
+                    </div>
+
+                    <h3 style="margin: 20px 0 10px; color: #28a745;">✅ Known Faces</h3>
+                    <div class="detection-list" id="knownFacesList">
+                        <p style="text-align: center; color: #6c757d;">No known faces detected</p>
+                    </div>
+
+                    <h3 style="margin: 20px 0 10px; color: #dc3545;">⚠️ Unknown Faces</h3>
+                    <div class="detection-list" id="unknownFacesList">
+                        <p style="text-align: center; color: #6c757d;">No unknown faces detected</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image Recognition -->
+        <div id="image" class="tab-content">
+            <div class="card">
+                <h2>🖼️ Upload Image for Recognition</h2>
+
+                <div class="upload-area" id="imageUploadArea">
+                    <div class="upload-icon">📤</div>
+                    <h3>Click or Drag & Drop Image</h3>
+                    <p>Supported: JPG, PNG, JPEG</p>
+                </div>
+
+                <input type="file" id="imageInput" accept="image/*" style="display: none;">
+
+                <img id="imagePreview" class="image-preview" alt="Preview">
+
+                <div class="btn-group">
+                    <button class="btn-primary" id="recognizeBtn" onclick="recognizeImage()" disabled>
+                        🔍 Recognize Faces
+                    </button>
+                    <button class="btn-warning" onclick="clearImage()">
+                        🗑️ Clear
+                    </button>
+                </div>
+
+                <div class="progress-bar" id="imageProgress">
+                    <div class="progress-fill"></div>
+                </div>
+
+                <div id="imageResult"></div>
+
+                <div id="imageRecognitionResults"></div>
+            </div>
+        </div>
+
+        <!-- Registration -->
+        <div id="register" class="tab-content">
+            <div class="card">
+                <h2>➕ Register New Face</h2>
+
+                <div class="upload-area" id="registerUploadArea">
+                    <div class="upload-icon">📷</div>
+                    <h3>Upload Image or Use Camera</h3>
+                    <p>Single face per image</p>
+                </div>
+
+                <input type="file" id="registerImageInput" accept="image/*" style="display: none;">
+
+                <img id="registerPreview" class="image-preview" alt="Preview">
+
+                <input type="text" id="username" placeholder="Enter username..." maxlength="50">
+
+                <div class="btn-group">
+                    <button class="btn-success" id="registerSubmitBtn" onclick="submitRegistration()" disabled>
+                        ✅ Register Face
+                    </button>
+                    <button class="btn-primary" onclick="toggleRegisterCamera()">
+                        📹 Camera
+                    </button>
+                </div>
+
+                <div class="video-container" id="registerCameraContainer" style="display: none;">
+                    <video id="registerVideo" autoplay playsinline></video>
+                    <div class="btn-group" style="margin-top: 10px;">
+                        <button class="btn-success" onclick="captureFromCamera()">📸 Capture</button>
+                        <button class="btn-danger" onclick="stopRegisterCamera()">⏹️ Stop</button>
+                    </div>
+                </div>
+
+                <div id="registerResult"></div>
+            </div>
+        </div>
+
+        <!-- Video Upload -->
+        <div id="video" class="tab-content">
+            <div class="grid">
+                <div class="card">
+                    <h2>🎬 Upload Video File</h2>
+
+                    <div class="upload-area" id="videoUploadArea">
+                        <div class="upload-icon">🎥</div>
+                        <h3>Click or Drag & Drop Video</h3>
+                        <p>Supported: MP4, AVI, MOV</p>
+                    </div>
+
+                    <input type="file" id="videoInput" accept="video/*" style="display: none;">
+
+                    <div class="btn-group">
+                        <button class="btn-primary" id="scanBtn" onclick="scanVideo()" disabled>
+                            🔍 Analyze
+                        </button>
+                        <button class="btn-success" id="annotateBtn" onclick="scanVideoAnnotated()" disabled>
+                            🎨 Annotated
+                        </button>
+                    </div>
+
+                    <div class="progress-bar" id="uploadProgress">
+                        <div class="progress-fill"></div>
+                    </div>
+
+                    <div id="uploadResult"></div>
+                </div>
+
+                <div class="card" id="videoResults" style="display: none;">
+                    <h2>📊 Analysis Results</h2>
+                    <div class="stats-grid" id="videoStats"></div>
+                    <h3 style="margin: 20px 0 10px; color: #667eea;">🔍 Detections</h3>
+                    <div class="detection-list" id="videoDetectionList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="admin" class="tab-content">
+            <div class="grid">
+                <div class="card">
+                    <h2>👥 Registered Users</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalUsers">0</div>
+                            <div class="stat-label">Total Users</div>
+                        </div>
+                    </div>
+                    <div class="detection-list" id="usersList"></div>
+                    <div class="btn-group">
+                        <button class="btn-primary" onclick="loadUsers()">🔄 Refresh</button>
+                        <button class="btn-warning" onclick="retrainModel()">🔧 Retrain</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>📷 Quick Register</h2>
+                    <input type="text" id="adminUsername" placeholder="Enter username..." maxlength="50">
+
+                    <div class="video-container" id="adminCameraContainer" style="display: none;">
+                        <video id="adminVideo" autoplay playsinline></video>
+                        <canvas id="adminCanvas" style="display: none;"></canvas>
+                    </div>
+
+                    <img id="adminPreview" class="image-preview" alt="Preview">
+
+                    <div class="btn-group">
+                        <button class="btn-primary" id="adminCameraBtn" onclick="toggleAdminCamera()">📹 Start
+                            Camera</button>
+                        <button class="btn-success" id="adminCaptureBtn" onclick="captureAdminPhoto()" disabled>📸
+                            Capture</button>
+                        <button class="btn-success" id="adminRegisterBtn" onclick="submitAdminRegistration()" disabled>✅
+                            Register</button>
+                    </div>
+
+                    <div id="adminRegisterResult"></div>
+                </div>
+
+                <div class="card">
+                    <h2>📈 System Statistics</h2>
+                    <div id="systemStats">
+                        <div class="loader"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+        const CONFIDENCE_THRESHOLD = 0.55; // 60% minimum confidence
+
+        // Audio alert for low confidence detection
+        const lowConfidenceAudio = new Audio('audio/please-keep-in.wav');
+        lowConfidenceAudio.volume = 0.7; // 70% volume
+
+        const unknownPersistentAudio = new Audio('audio/unknow.wav');
+        unknownPersistentAudio.volume = 0.8; // 80% volume for urgent alert
+
+        let realtimeStream = null;
+        let registerStream = null;
+        let ws = null;
+        let detectedFaces = new Set();
+        let detectionCount = 0;
+        let uploadedVideo = null;
+        let uploadedImage = null;
+        let registerImage = null;
+        let frameCount = 0;
+        let lastFrameTime = Date.now();
+        let fps = 0;
+        let lastAudioPlayTime = 0; // Prevent audio spam
+        let unknownDetectionStartTime = null; // Track when unknown faces first appeared
+        let persistentAudioPlayed = false; // Track if persistent alert already played
+        let userBlinkTracking = new Map(); // Track blink count per user for greeting control
+        // Structure: { username: { lastBlinkCount: 0, lastGreetTime: 0 } }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+
+            if (tabName === 'admin') {
+                loadUsers();
+                loadSystemStats();
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // OPTIMIZED GREETING AUDIO SYSTEM
+        // ═══════════════════════════════════════════════════════════════
+        
+        // Preloaded audio for instant playback
+        let preloadedGreetingAudio = null;
+        let isAudioPlaying = false;
+        let audioInitialized = false;
+        
+        // Preload greeting audio on page load
+        function initializeGreetingAudio() {
+            if (audioInitialized) return;
+            
+            // Try to preload WAV first, then MP3
+            preloadedGreetingAudio = new Audio();
+            preloadedGreetingAudio.preload = 'auto';
+            
+            // Try WAV first
+            preloadedGreetingAudio.src = 'audio/greeting.wav';
+            preloadedGreetingAudio.load();
+            
+            preloadedGreetingAudio.onerror = () => {
+                // Fallback to MP3
+                preloadedGreetingAudio.src = 'audio/greeting.mp3';
+                preloadedGreetingAudio.load();
+                
+                preloadedGreetingAudio.onerror = () => {
+                    console.log('ℹ️ No greeting audio file found, will use speech synthesis');
+                    preloadedGreetingAudio = null;
+                };
+            };
+            
+            preloadedGreetingAudio.oncanplaythrough = () => {
+                console.log('✅ Greeting audio preloaded and ready');
+            };
+            
+            audioInitialized = true;
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', initializeGreetingAudio);
+        
+        // Also initialize when user interacts (required for some browsers)
+        document.addEventListener('click', initializeGreetingAudio, { once: true });
+
+        // Real-time scanning
+        async function greetUser(username, blinkCount) {
+            // Get or initialize tracking for this user
+            if (!userBlinkTracking.has(username)) {
+                userBlinkTracking.set(username, {
+                    lastBlinkCount: 0,
+                    lastGreetTime: 0
+                });
+            }
+            
+            const tracking = userBlinkTracking.get(username);
+            const now = Date.now();
+            
+            // Skip if no new blink
+            if (blinkCount <= tracking.lastBlinkCount) {
+                return;
+            }
+            
+            // Skip if too soon (3s cooldown)
+            if (now - tracking.lastGreetTime < 3000) {
+                return;
+            }
+            
+            // Skip if audio is already playing (prevent overlap)
+            if (isAudioPlaying) {
+                console.log('⏭️ Audio already playing, skipping');
+                return;
+            }
+
+            try {
+                // Update tracking immediately to prevent duplicate triggers
+                tracking.lastBlinkCount = blinkCount;
+                tracking.lastGreetTime = now;
+                isAudioPlaying = true;
+                
+                console.log('🎤 Greeting:', username, '(blink #' + blinkCount + ')');
+
+                // Play preloaded audio if available
+                if (preloadedGreetingAudio && preloadedGreetingAudio.src) {
+                    preloadedGreetingAudio.currentTime = 0;
+                    preloadedGreetingAudio.volume = 0.8;
+                    
+                    preloadedGreetingAudio.onended = async () => {
+                        await speakUsername(username);
+                        isAudioPlaying = false;
+                    };
+                    
+                    await preloadedGreetingAudio.play().catch(async (err) => {
+                        console.log('⚠️ Audio play failed, using TTS');
+                        await speakGreeting(username);
+                        isAudioPlaying = false;
+                    });
+                } else {
+                    // No audio file, use speech synthesis
+                    await speakGreeting(username);
+                    isAudioPlaying = false;
+                }
+
+            } catch (error) {
+                console.error('❌ Greeting error:', error.message);
+                isAudioPlaying = false;
+            }
+        }
+
+        // Speak username using speech synthesis (optimized)
+        async function speakUsername(username) {
+            if (!('speechSynthesis' in window)) return;
+
+            return new Promise((resolve) => {
+                const usernameText = `คุณ${username}`;
+                const utterance = new SpeechSynthesisUtterance(usernameText);
+                utterance.lang = 'th-TH';
+                utterance.rate = 0.9;
+                utterance.volume = 1.0;
+
+                // Find Thai voice
+                const voices = speechSynthesis.getVoices();
+                const thaiVoice = voices.find(v => v.lang.includes('th'));
+                if (thaiVoice) utterance.voice = thaiVoice;
+
+                utterance.onend = resolve;
+                utterance.onerror = resolve;
+
+                speechSynthesis.speak(utterance);
+            });
+        }
+
+        // Fallback: speak full greeting (optimized)
+        async function speakGreeting(username) {
+            if (!('speechSynthesis' in window)) return;
+
+            return new Promise((resolve) => {
+                const greetingText = `สวัสดีค่ะ คุณ${username}`;
+                const utterance = new SpeechSynthesisUtterance(greetingText);
+                utterance.lang = 'th-TH';
+                utterance.rate = 0.9;
+                utterance.volume = 1.0;
+
+                // Find Thai voice
+                const voices = speechSynthesis.getVoices();
+                const thaiVoice = voices.find(v => v.lang.includes('th'));
+                if (thaiVoice) utterance.voice = thaiVoice;
+
+                utterance.onend = resolve;
+                utterance.onerror = resolve;
+
+                speechSynthesis.speak(utterance);
+            });
+        }
+
+        async function startRealtimeScan() {
+            try {
+                realtimeStream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        frameRate: { ideal: 30, max: 30 }
+                    }
+                });
+                document.getElementById('realtimeVideo').srcObject = realtimeStream;
+
+                ws = new WebSocket(`ws://localhost:8000/ws/realtime-scan`);
+
+                ws.onopen = () => {
+                    showResult('realtimeResult', '✅ Real-time scanning started (Optimized)', 'success');
+                    scanFrames();
+                };
+
+                ws.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+                    if (data.success) {
+                        displayRealtimeResults(data.faces);
+                        updateFPS();
+                    }
+                };
+
+                ws.onerror = () => {
+                    showResult('realtimeResult', '❌ WebSocket connection error', 'error');
+                };
+
+            } catch (error) {
+                showResult('realtimeResult', '❌ Error: ' + error.message, 'error');
+            }
+        }
+
+        function scanFrames() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) return;
+
+            const video = document.getElementById('realtimeVideo');
+            const canvas = document.getElementById('realtimeCanvas');
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+            ws.send(dataUrl);
+
+            setTimeout(scanFrames, 400);
+        }
+
+        function updateFPS() {
+            frameCount++;
+            const now = Date.now();
+            const elapsed = now - lastFrameTime;
+
+            if (elapsed >= 1000) {
+                fps = Math.round((frameCount * 1000) / elapsed);
+                document.getElementById('fpsCounter').textContent = `FPS: ${fps}`;
+                frameCount = 0;
+                lastFrameTime = now;
+            }
+        }
+
+        function displayRealtimeResults(faces) {
+            const canvas = document.getElementById('realtimeCanvas');
+            const ctx = canvas.getContext('2d');
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            let knownCount = 0;
+            let unknownCount = 0;
+            let hasSpoofing = false;
+
+            faces.forEach(face => {
+                const left = face.location.left;
+                const top = face.location.top;
+                const width = face.location.right - face.location.left;
+                const height = face.location.bottom - face.location.top;
+
+                // Apply confidence threshold - treat low confidence as Unknown
+                const isKnown = face.name !== 'Unknown' && face.confidence >= CONFIDENCE_THRESHOLD;
+                const displayName = isKnown ? face.name : 'Unknown';
+                const reason = !isKnown && face.name !== 'Unknown' ? ' (Low Conf)' : '';
+
+                // Check liveness status
+                const liveness = face.liveness || {};
+                const livenessStatus = liveness.status || 'checking';
+                
+                // Change box color based on liveness
+                let boxColor = '#00ff00'; // green for live
+                if (livenessStatus === 'spoofing') {
+                    boxColor = '#ff0000'; // red for spoofing
+                    hasSpoofing = true;
+                } else if (livenessStatus === 'checking') {
+                    boxColor = '#ffc107'; // yellow for checking
+                } else if (!isKnown) {
+                    boxColor = '#ff0000'; // red for unknown
+                }
+
+                ctx.strokeStyle = boxColor;
+                ctx.lineWidth = 3;
+                ctx.strokeRect(left, top, width, height);
+
+                // Draw label background
+                ctx.fillStyle = boxColor;
+                ctx.fillRect(left, top - 60, width, 60);
+                ctx.fillStyle = '#000';
+                ctx.font = 'bold 14px Arial';
+                const label = `${displayName}${reason} (${(face.confidence * 100).toFixed(0)}%)`;
+                ctx.fillText(label, left + 5, top - 35);
+                
+                // Draw liveness status
+                ctx.font = '12px Arial';
+                const livenessLabel = liveness.message || 'Checking...';
+                ctx.fillText(livenessLabel, left + 5, top - 15);
+
+
+                if (isKnown) {
+                    detectedFaces.add(face.name);
+                    detectionCount++;
+                    knownCount++;
+                    // Store with actual name and confidence for display
+                    face.displayName = displayName;
+                    face.isKnown = true;
+
+                    // Greet user when live and pass blink count for tracking
+                    if (face.confidence > 0.60 && livenessStatus === 'live') {
+                        const blinkCount = liveness.blink_count || 0;
+                        greetUser(face.name, blinkCount);
+                    }
+                } else {
+                    unknownCount++;
+                    face.displayName = displayName;
+                    face.lowConfidence = face.name !== 'Unknown' && face.confidence < CONFIDENCE_THRESHOLD;
+                    face.isKnown = false;
+                }
+            });
+
+            document.getElementById('liveDetections').textContent = detectionCount;
+            document.getElementById('knownFacesCount').textContent = knownCount;
+            document.getElementById('unknownFacesCount').textContent = unknownCount;
+
+            updateLiveDetectionList(faces);
+            
+            // Show spoofing warning if detected
+            if (hasSpoofing) {
+                const spoofingWarning = document.createElement('div');
+                spoofingWarning.className = 'spoofing-warning';
+                spoofingWarning.textContent = 'Potential photo/screen attack detected! No blinks observed.';
+                const resultDiv = document.getElementById('realtimeResult');
+                if (!resultDiv.querySelector('.spoofing-warning')) {
+                    resultDiv.appendChild(spoofingWarning);
+                }
+            }
+
+            // Check if any low confidence faces detected
+            const hasLowConfidence = faces.some(f => f.lowConfidence === true);
+
+            // Track persistent unknown faces (>10 seconds)
+            if (hasLowConfidence || unknownCount > 0) {
+                const now = Date.now();
+
+                // Start timer if not already started
+                if (unknownDetectionStartTime === null) {
+                    unknownDetectionStartTime = now;
+                    persistentAudioPlayed = false;
+                }
+
+                // Check if unknown faces have persisted for more than 10 seconds
+                const persistDuration = now - unknownDetectionStartTime;
+                if (persistDuration > 10000 && !persistentAudioPlayed) {
+                    // Play escalated warning for persistent unknown
+                    unknownPersistentAudio.play().catch(err => {
+                        console.log('Persistent audio play prevented:', err);
+                    });
+                    persistentAudioPlayed = true;
+
+                    // Show Thai alert message
+                    alert('ไม่พบข้อมูล กรุณาลงทะเบียน\n(No data found, please register)');
+                    showResult('realtimeResult', '🚨 ALERT: ไม่พบข้อมูล กรุณาลงทะเบียน (Unregistered face for 10+ seconds)', 'error');
+                } else if (persistDuration <= 10000) {
+                    // Play initial warning (throttled to once every 3 seconds)
+                    if (now - lastAudioPlayTime > 3000) {
+                        lowConfidenceAudio.play().catch(err => {
+                            console.log('Audio play prevented:', err);
+                        });
+                        lastAudioPlayTime = now;
+                    }
+                }
+            } else {
+                // Reset timer when no unknown faces detected
+                unknownDetectionStartTime = null;
+                persistentAudioPlayed = false;
+            }
+
+            // Show warning if unknown faces detected
+            if (unknownCount > 0) {
+                const lowConfCount = faces.filter(f => f.lowConfidence).length;
+                const duration = unknownDetectionStartTime ? Math.floor((Date.now() - unknownDetectionStartTime) / 1000) : 0;
+                const durationText = duration > 0 ? ` (${duration}s)` : '';
+                const message = lowConfCount > 0
+                    ? `⚠️ ${unknownCount} unregistered face(s) detected! (${lowConfCount} low confidence)${durationText}`
+                    : `⚠️ ${unknownCount} unregistered face(s) detected!${durationText}`;
+                showResult('realtimeResult', message, 'error');
+            }
+        }
+
+        function updateLiveDetectionList(faces) {
+            const knownList = document.getElementById('knownFacesList');
+            const unknownList = document.getElementById('unknownFacesList');
+
+            const knownFaces = faces.filter(f => f.isKnown === true);
+            const unknownFaces = faces.filter(f => f.isKnown === false);
+
+            // Update known faces list
+            if (knownFaces.length === 0) {
+                knownList.innerHTML = '<p style="text-align: center; color: #6c757d;">No known faces detected</p>';
+            } else {
+                const knownHtml = knownFaces.map(face => {
+                    const liveness = face.liveness || {};
+                    const livenessStatus = liveness.status || 'checking';
+                    let livenessClass = 'liveness-checking';
+                    if (livenessStatus === 'live') livenessClass = 'liveness-live';
+                    if (livenessStatus === 'spoofing') livenessClass = 'liveness-spoofing';
+                    
+                    return `
+                        <div class="detection-item">
+                            <strong>👤 ${face.name}</strong>
+                            <span class="liveness-indicator ${livenessClass}">${liveness.message || 'Checking...'}</span><br>
+                            Confidence: <strong style="color: #28a745;">${(face.confidence * 100).toFixed(2)}%</strong><br>
+                            <small>Blinks: ${liveness.blink_count || 0} | EAR: ${liveness.ear || 0} | Time: ${liveness.time_tracked || 0}s</small>
+                        </div>
+                    `;
+                }).join('');
+                knownList.innerHTML = knownHtml;
+            }
+
+            // Update unknown faces list
+            if (unknownFaces.length === 0) {
+                unknownList.innerHTML = '<p style="text-align: center; color: #6c757d;">No unknown faces detected</p>';
+            } else {
+                const unknownHtml = unknownFaces.map((face, index) => {
+                    if (face.lowConfidence) {
+                        // Low confidence match
+                        return `
+                            <div class="detection-item" style="border-left-color: #ffc107; background: #fff8e1;">
+                                <strong style="color: #f57c00;">⚠️ ${face.name} (Low Confidence)</strong><br>
+                                <small>Confidence: ${(face.confidence * 100).toFixed(1)}% - Below ${CONFIDENCE_THRESHOLD * 100}% threshold</small>
+                            </div>
+                        `;
+                    } else {
+                        // Truly unknown
+                        return `
+                            <div class="detection-item" style="border-left-color: #dc3545; background: #ffe6e6;">
+                                <strong style="color: #dc3545;">⚠️ Unknown Person #${index + 1}</strong><br>
+                                <small style="color: #dc3545; font-weight: bold;">ไม่พบข้อมูล กรุณาลงทะเบียน</small><br>
+                                <small>This person is not registered in the system</small>
+                            </div>
+                        `;
+                    }
+                }).join('');
+                unknownList.innerHTML = unknownHtml;
+            }
+        }
+
+        function stopRealtimeScan() {
+            if (ws) {
+                ws.close();
+                ws = null;
+            }
+            if (realtimeStream) {
+                realtimeStream.getTracks().forEach(track => track.stop());
+                realtimeStream = null;
+            }
+            const video = document.getElementById('realtimeVideo');
+            video.srcObject = null;
+            const canvas = document.getElementById('realtimeCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            detectedFaces.clear();
+            userBlinkTracking.clear(); // Reset blink tracking for all users
+            isAudioPlaying = false; // Reset audio playing state
+            // Stop any playing audio
+            if (preloadedGreetingAudio) {
+                preloadedGreetingAudio.pause();
+                preloadedGreetingAudio.currentTime = 0;
+            }
+            speechSynthesis.cancel(); // Stop any speech
+            detectionCount = 0;
+            unknownDetectionStartTime = null; // Reset persistent timer
+            persistentAudioPlayed = false; // Reset persistent audio flag
+            document.getElementById('fpsCounter').textContent = 'FPS: 0';
+            document.getElementById('liveDetections').textContent = '0';
+            document.getElementById('knownFacesCount').textContent = '0';
+            document.getElementById('unknownFacesCount').textContent = '0';
+            document.getElementById('knownFacesList').innerHTML = '<p style="text-align: center; color: #6c757d;">No known faces detected</p>';
+            document.getElementById('unknownFacesList').innerHTML = '<p style="text-align: center; color: #6c757d;">No unknown faces detected</p>';
+            showResult('realtimeResult', 'ℹ️ Scanning stopped', 'info');
+        }
+
+        // Image Recognition
+        const imageUploadArea = document.getElementById('imageUploadArea');
+        const imageInput = document.getElementById('imageInput');
+
+        imageUploadArea.addEventListener('click', () => imageInput.click());
+        imageUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            imageUploadArea.classList.add('drag-over');
+        });
+        imageUploadArea.addEventListener('dragleave', () => {
+            imageUploadArea.classList.remove('drag-over');
+        });
+        imageUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            imageUploadArea.classList.remove('drag-over');
+            if (e.dataTransfer.files[0]) {
+                imageInput.files = e.dataTransfer.files;
+                handleImageUpload();
+            }
+        });
+
+        imageInput.addEventListener('change', handleImageUpload);
+
+        function handleImageUpload() {
+            if (imageInput.files && imageInput.files[0]) {
+                uploadedImage = imageInput.files[0];
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const preview = document.getElementById('imagePreview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                    document.getElementById('recognizeBtn').disabled = false;
+                    showResult('imageResult', `✅ Image loaded: ${uploadedImage.name}`, 'success');
+                };
+                reader.readAsDataURL(uploadedImage);
+            }
+        }
+
+        async function recognizeImage() {
+            if (!uploadedImage) return;
+
+            const formData = new FormData();
+            formData.append('image', uploadedImage);
+
+            document.getElementById('imageProgress').style.display = 'block';
+            showResult('imageResult', '🔍 Analyzing image...', 'info');
+
+            try {
+                const response = await fetch(`${API_URL}/recognize-image`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayImageResults(data);
+                    showResult('imageResult', `✅ ${data.message}`, 'success');
+                } else {
+                    showResult('imageResult', `❌ ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult('imageResult', `❌ Error: ${error.message}`, 'error');
+            } finally {
+                document.getElementById('imageProgress').style.display = 'none';
+            }
+        }
+
+        function displayImageResults(data) {
+            const resultsDiv = document.getElementById('imageRecognitionResults');
+
+            if (data.total_faces_detected === 0) {
+                resultsDiv.innerHTML = '<p style="text-align: center; color: #6c757d; padding: 20px;">No faces detected in image</p>';
+                return;
+            }
+
+            let html = `
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">${data.total_faces_detected}</div>
+                        <div class="stat-label">Total Faces</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${data.known_faces.length}</div>
+                        <div class="stat-label">Known</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${data.unknown_faces.length}</div>
+                        <div class="stat-label">Unknown</div>
+                    </div>
+                </div>
+                <h3 style="margin: 20px 0 10px; color: #667eea;">🔍 Detected Faces</h3>
+            `;
+
+            data.faces.forEach(face => {
+                const isKnown = face.name !== 'Unknown';
+                html += `
+                    <div class="face-box ${isKnown ? '' : 'unknown'}">
+                        <strong>👤 ${face.name}</strong><br>
+                        Confidence: <strong>${(face.confidence * 100).toFixed(2)}%</strong><br>
+                        Location: (${face.location.top}, ${face.location.left}) - (${face.location.bottom}, ${face.location.right})
+                    </div>
+                `;
+            });
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function clearImage() {
+            uploadedImage = null;
+            document.getElementById('imageInput').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('recognizeBtn').disabled = true;
+            document.getElementById('imageRecognitionResults').innerHTML = '';
+            showResult('imageResult', 'ℹ️ Image cleared', 'info');
+        }
+
+        // Registration
+        const registerUploadArea = document.getElementById('registerUploadArea');
+        const registerImageInput = document.getElementById('registerImageInput');
+
+        registerUploadArea.addEventListener('click', () => registerImageInput.click());
+        registerUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            registerUploadArea.classList.add('drag-over');
+        });
+        registerUploadArea.addEventListener('dragleave', () => {
+            registerUploadArea.classList.remove('drag-over');
+        });
+        registerUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            registerUploadArea.classList.remove('drag-over');
+            if (e.dataTransfer.files[0]) {
+                registerImageInput.files = e.dataTransfer.files;
+                handleRegisterUpload();
+            }
+        });
+
+        registerImageInput.addEventListener('change', handleRegisterUpload);
+
+        function handleRegisterUpload() {
+            if (registerImageInput.files && registerImageInput.files[0]) {
+                registerImage = registerImageInput.files[0];
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const preview = document.getElementById('registerPreview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                    updateRegisterButton();
+                };
+                reader.readAsDataURL(registerImage);
+            }
+        }
+
+        function updateRegisterButton() {
+            const username = document.getElementById('username').value.trim();
+            const hasImage = registerImage !== null;
+            document.getElementById('registerSubmitBtn').disabled = !(username && hasImage);
+        }
+
+        document.getElementById('username').addEventListener('input', updateRegisterButton);
+
+        async function toggleRegisterCamera() {
+            const container = document.getElementById('registerCameraContainer');
+            if (container.style.display === 'none') {
+                try {
+                    registerStream = await navigator.mediaDevices.getUserMedia({
+                        video: { width: { ideal: 640 }, height: { ideal: 480 } }
+                    });
+                    document.getElementById('registerVideo').srcObject = registerStream;
+                    container.style.display = 'block';
+                } catch (error) {
+                    showResult('registerResult', '❌ Error accessing camera: ' + error.message, 'error');
+                }
+            } else {
+                stopRegisterCamera();
+            }
+        }
+
+        function captureFromCamera() {
+            const video = document.getElementById('registerVideo');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+
+            canvas.toBlob((blob) => {
+                registerImage = new File([blob], 'camera_capture.jpg', { type: 'image/jpeg' });
+                const preview = document.getElementById('registerPreview');
+                preview.src = canvas.toDataURL('image/jpeg');
+                preview.style.display = 'block';
+                updateRegisterButton();
+                stopRegisterCamera();
+                showResult('registerResult', '✅ Image captured from camera', 'success');
+            }, 'image/jpeg');
+        }
+
+        function stopRegisterCamera() {
+            if (registerStream) {
+                registerStream.getTracks().forEach(track => track.stop());
+                registerStream = null;
+            }
+            document.getElementById('registerCameraContainer').style.display = 'none';
+            document.getElementById('registerVideo').srcObject = null;
+        }
+
+        async function submitRegistration() {
+            const username = document.getElementById('username').value.trim();
+            if (!username || !registerImage) return;
+
+            const formData = new FormData();
+            formData.append('image', registerImage);
+            formData.append('username', username);
+
+            showResult('registerResult', '⏳ Registering face...', 'info');
+
+            try {
+                const response = await fetch(`${API_URL}/register`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showResult('registerResult', `✅ ${data.message}`, 'success');
+                    document.getElementById('username').value = '';
+                    document.getElementById('registerPreview').style.display = 'none';
+                    registerImage = null;
+                    updateRegisterButton();
+                } else {
+                    showResult('registerResult', `❌ ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult('registerResult', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Video Upload
+        const videoUploadArea = document.getElementById('videoUploadArea');
+        const videoInput = document.getElementById('videoInput');
+
+        videoUploadArea.addEventListener('click', () => videoInput.click());
+        videoUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            videoUploadArea.classList.add('drag-over');
+        });
+        videoUploadArea.addEventListener('dragleave', () => {
+            videoUploadArea.classList.remove('drag-over');
+        });
+        videoUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            videoUploadArea.classList.remove('drag-over');
+            if (e.dataTransfer.files[0]) {
+                videoInput.files = e.dataTransfer.files;
+                handleVideoUpload();
+            }
+        });
+
+        videoInput.addEventListener('change', handleVideoUpload);
+
+        function handleVideoUpload() {
+            if (videoInput.files && videoInput.files[0]) {
+                uploadedVideo = videoInput.files[0];
+                document.getElementById('scanBtn').disabled = false;
+                document.getElementById('annotateBtn').disabled = false;
+                showResult('uploadResult', `✅ Video loaded: ${uploadedVideo.name}`, 'success');
+            }
+        }
+
+        async function scanVideo() {
+            if (!uploadedVideo) return;
+
+            const formData = new FormData();
+            formData.append('video', uploadedVideo);
+
+            document.getElementById('uploadProgress').style.display = 'block';
+            showResult('uploadResult', '🔍 Analyzing video...', 'info');
+
+            try {
+                const response = await fetch(`${API_URL}/scan-video`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayVideoResults(data);
+                    showResult('uploadResult', `✅ ${data.message}`, 'success');
+                } else {
+                    showResult('uploadResult', `❌ ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult('uploadResult', `❌ Error: ${error.message}`, 'error');
+            } finally {
+                document.getElementById('uploadProgress').style.display = 'none';
+            }
+        }
+
+        async function scanVideoAnnotated() {
+            if (!uploadedVideo) return;
+
+            const formData = new FormData();
+            formData.append('video', uploadedVideo);
+
+            document.getElementById('uploadProgress').style.display = 'block';
+            showResult('uploadResult', '🎨 Processing annotated video...', 'info');
+
+            try {
+                const response = await fetch(`${API_URL}/scan-video-annotated`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayVideoResults(data);
+                    showResult('uploadResult', `✅ ${data.message}`, 'success');
+                } else {
+                    showResult('uploadResult', `❌ ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult('uploadResult', `❌ Error: ${error.message}`, 'error');
+            } finally {
+                document.getElementById('uploadProgress').style.display = 'none';
+            }
+        }
+
+        function displayVideoResults(data) {
+            const resultsContainer = document.getElementById('videoResults');
+            const statsDiv = document.getElementById('videoStats');
+            const detectionList = document.getElementById('videoDetectionList');
+
+            resultsContainer.style.display = 'block';
+
+            let statsHtml = `
+                <div class="stat-card">
+                    <div class="stat-number">${data.total_detections || 0}</div>
+                    <div class="stat-label">Total Detections</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${data.unique_faces || 0}</div>
+                    <div class="stat-label">Unique Faces</div>
+                </div>
+            `;
+
+            if (data.annotated_video) {
+                statsHtml += `
+                    <div class="stat-card">
+                        <div class="stat-number">📥</div>
+                        <div class="stat-label">
+                            <a href="${API_URL}/video-results/${data.annotated_video}" target="_blank" style="color: white; text-decoration: none;">
+                                Download Video
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }
+
+            statsDiv.innerHTML = statsHtml;
+
+            if (data.faces && data.faces.length > 0) {
+                const facesHtml = data.faces.map(face => `
+                    <div class="detection-item">
+                        <strong>👤 ${face.name}</strong><br>
+                        Detections: <strong>${face.count || 1}</strong>
+                    </div>
+                `).join('');
+                detectionList.innerHTML = facesHtml;
+            } else {
+                detectionList.innerHTML = '<p style="text-align: center; color: #6c757d;">No faces detected in video</p>';
+            }
+        }
+
+        // Admin Panel
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${API_URL}/users`);
+                const data = await response.json();
+
+                console.log('📊 Users data received:', data);
+                console.log('Users array:', data.users);
+
+                document.getElementById('totalUsers').textContent = data.users.length;
+
+                const usersList = document.getElementById('usersList');
+                if (data.users.length === 0) {
+                    usersList.innerHTML = '<p style="text-align: center; color: #6c757d; padding: 20px;">No registered users</p>';
+                    return;
+                }
+
+                const html = data.users.map(user => {
+                    const username = String(user);
+                    const imageCount = data.user_face_counts?.[username] || 1;
+                    const imageUrl = data.user_images?.[username];
+
+                    // Create image HTML or placeholder
+                    const imageHtml = imageUrl
+                        ? `<img src="${imageUrl}" class="user-avatar" alt="${username}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div class="user-avatar-placeholder" style="display:none;">👤</div>`
+                        : `<div class="user-avatar-placeholder">${username.charAt(0).toUpperCase()}</div>`;
+
+                    return `
+                        <div class="user-item">
+                            ${imageHtml}
+                            <div class="user-info-text">
+                                <strong>${username}</strong>
+                                <small>${imageCount} ${imageCount === 1 ? 'image' : 'images'}</small>
+                            </div>
+                            <button class="btn-danger" style="flex: 0 0 auto; min-width: 100px;" onclick="deleteUser('${username}')">
+                                🗑️ Delete
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+                usersList.innerHTML = html;
+                console.log('✅ Users list updated');
+            } catch (error) {
+                document.getElementById('usersList').innerHTML = `
+                    <p style="text-align: center; color: #dc3545; padding: 20px;">
+                        ❌ Error loading users: ${error.message}
+                    </p>
+                `;
+                console.error('Error in loadUsers:', error);
+            }
+        }
+
+        async function deleteUser(username) {
+            console.log('🗑️ deleteUser called with:', username, 'Type:', typeof username);
+
+            // Validate username
+            if (!username || username === 'undefined' || username === 'null') {
+                alert('❌ Error: Cannot delete undefined user');
+                console.error('Invalid username received:', username);
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to delete user: ${username}?`)) return;
+
+            try {
+                const response = await fetch(`${API_URL}/delete-user/${encodeURIComponent(username)}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert(`✅ ${data.message}`);
+                    loadUsers();
+                } else {
+                    alert(`❌ ${data.message}`);
+                }
+            } catch (error) {
+                alert(`❌ Error: ${error.message}`);
+            }
+        }
+
+        async function retrainModel() {
+            if (!confirm('This will retrain the model. Continue?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/retrain`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert(`✅ ${data.message}`);
+                } else {
+                    alert(`❌ ${data.message}`);
+                }
+            } catch (error) {
+                alert(`❌ Error: ${error.message}`);
+            }
+        }
+
+        async function loadSystemStats() {
+            try {
+                const response = await fetch(`${API_URL}/stats`);
+                const data = await response.json();
+
+                const statsDiv = document.getElementById('systemStats');
+                statsDiv.innerHTML = `
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number">${data.registered_users || 0}</div>
+                            <div class="stat-label">Registered Users</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${data.total_face_encodings || 0}</div>
+                            <div class="stat-label">Face Encodings</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${data.uploaded_videos || 0}</div>
+                            <div class="stat-label">Videos Uploaded</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${data.uploaded_images || 0}</div>
+                            <div class="stat-label">Images Uploaded</div>
+                        </div>
+                    </div>
+                    <div class="performance-stats">
+                        <strong>🔧 Optimizations Active:</strong><br>
+                        Frame Scale: <strong>${data.optimizations?.frame_scale || 0.5}</strong> |
+                        RT Frame Skip: <strong>${data.optimizations?.realtime_frame_skip || 2}</strong> |
+                        Video Frame Skip: <strong>${data.optimizations?.video_frame_skip || 5}</strong> |
+                        Detection Model: <strong>${data.optimizations?.detection_model || 'hog'}</strong>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('systemStats').innerHTML = `
+                    <p style="text-align: center; color: #dc3545; padding: 20px;">
+                        ❌ Error loading stats: ${error.message}
+                    </p>
+                `;
+            }
+        }
+
+        // Admin Camera Registration
+        let adminStream = null;
+        let adminCapturedImage = null;
+
+        async function toggleAdminCamera() {
+            const container = document.getElementById('adminCameraContainer');
+            const cameraBtn = document.getElementById('adminCameraBtn');
+            const captureBtn = document.getElementById('adminCaptureBtn');
+
+            if (container.style.display === 'none') {
+                try {
+                    adminStream = await navigator.mediaDevices.getUserMedia({
+                        video: { width: { ideal: 640 }, height: { ideal: 480 } }
+                    });
+                    document.getElementById('adminVideo').srcObject = adminStream;
+                    container.style.display = 'block';
+                    cameraBtn.textContent = '⏹️ Stop Camera';
+                    cameraBtn.classList.remove('btn-primary');
+                    cameraBtn.classList.add('btn-danger');
+                    captureBtn.disabled = false;
+                    showResult('adminRegisterResult', '✅ Camera started', 'success');
+                } catch (error) {
+                    showResult('adminRegisterResult', '❌ Error accessing camera: ' + error.message, 'error');
+                }
+            } else {
+                stopAdminCamera();
+            }
+        }
+
+        function captureAdminPhoto() {
+            const video = document.getElementById('adminVideo');
+            const canvas = document.getElementById('adminCanvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+
+            canvas.toBlob((blob) => {
+                adminCapturedImage = new File([blob], 'admin_capture.jpg', { type: 'image/jpeg' });
+                const preview = document.getElementById('adminPreview');
+                preview.src = canvas.toDataURL('image/jpeg');
+                preview.style.display = 'block';
+
+                stopAdminCamera();
+                updateAdminRegisterButton();
+                showResult('adminRegisterResult', '✅ Photo captured! Enter username and click Register', 'success');
+            }, 'image/jpeg');
+        }
+
+        function updateAdminRegisterButton() {
+            const username = document.getElementById('adminUsername').value.trim();
+            const hasImage = adminCapturedImage !== null;
+            document.getElementById('adminRegisterBtn').disabled = !(username && hasImage);
+        }
+
+        document.getElementById('adminUsername')?.addEventListener('input', updateAdminRegisterButton);
+
+        async function submitAdminRegistration() {
+            const username = document.getElementById('adminUsername').value.trim();
+            if (!username || !adminCapturedImage) return;
+
+            const formData = new FormData();
+            formData.append('image', adminCapturedImage);
+            formData.append('username', username);
+
+            showResult('adminRegisterResult', '⏳ Registering face...', 'info');
+
+            try {
+                const response = await fetch(`${API_URL}/register`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showResult('adminRegisterResult', `✅ ${data.message}`, 'success');
+                    document.getElementById('adminUsername').value = '';
+                    document.getElementById('adminPreview').style.display = 'none';
+                    adminCapturedImage = null;
+                    updateAdminRegisterButton();
+                    // Refresh the users list
+                    setTimeout(loadUsers, 1000);
+                } else {
+                    showResult('adminRegisterResult', `❌ ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult('adminRegisterResult', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function stopAdminCamera() {
+            if (adminStream) {
+                adminStream.getTracks().forEach(track => track.stop());
+                adminStream = null;
+            }
+            document.getElementById('adminCameraContainer').style.display = 'none';
+            document.getElementById('adminVideo').srcObject = null;
+
+            const cameraBtn = document.getElementById('adminCameraBtn');
+            const captureBtn = document.getElementById('adminCaptureBtn');
+            cameraBtn.textContent = '📹 Start Camera';
+            cameraBtn.classList.remove('btn-danger');
+            cameraBtn.classList.add('btn-primary');
+            captureBtn.disabled = true;
+        }
+
+        // Utility Functions
+        function showResult(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="result ${type}">${message}</div>`;
+        }
+    </script>
+</body>
+
+</html>

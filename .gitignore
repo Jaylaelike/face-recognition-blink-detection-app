@@ -1,0 +1,9 @@
+# Directories to ignore
+registered_faces/
+uploaded_images/
+video_results/
+uploaded_videos/
+
+# File extensions to ignore
+*.pkl
+*.pt
